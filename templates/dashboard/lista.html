@@ -1,0 +1,476 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Lista de Protocolos - Dashboard Cartório{% endblock %}
+
+{% block extra_head %}
+<!-- Estilos específicos para a lista -->
+<style>
+    .search-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(59,130,246,0.05) 100%);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(59,130,246,0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .stats-row {
+        background: linear-gradient(135deg, var(--primary-50) 0%, var(--success-50) 100%);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        margin-bottom: var(--space-8);
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: var(--space-4);
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition-smooth);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--secondary-600);
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .protocol-cell {
+        font-weight: 600;
+        font-family: var(--font-family-mono);
+        font-size: 0.9rem;
+    }
+    
+    .date-cell {
+        font-family: var(--font-family-mono);
+        font-size: 0.85rem;
+    }
+    
+    .prazo-form {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 140px;
+    }
+    
+    .prazo-input {
+        width: 60px;
+        text-align: center;
+        border: 2px solid var(--secondary-200);
+        border-radius: var(--radius-md);
+        padding: var(--space-2);
+        font-weight: 500;
+        transition: var(--transition-smooth);
+    }
+    
+    .prazo-input:focus {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: var(--space-16) var(--space-8);
+        color: var(--secondary-500);
+    }
+    
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: var(--space-4);
+        opacity: 0.5;
+    }
+    
+    .table-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-4) var(--space-6);
+        background: var(--secondary-50);
+        border-bottom: 1px solid var(--secondary-200);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Estatísticas Rápidas -->
+<div class="stats-grid-modern">
+    <div class="stat-card-modern stat-total animate-fadeInUp">
+        <div class="stat-icon-modern">
+            <i class="fas fa-file-alt"></i>
+        </div>
+        <p class="stat-number-modern">{{ lista_de_protocolos.paginator.count }}</p>
+        <p class="stat-label-modern">Total Protocolos</p>
+        <div class="stat-trend-modern positive">
+            <i class="fas fa-arrow-up"></i>
+            <span>Atualizado</span>
+        </div>
+    </div>
+    <div class="stat-card-modern stat-danger animate-fadeInUp" style="animation-delay: 100ms;">
+        <div class="stat-icon-modern">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <p class="stat-number-modern" id="stat-vencidos">0</p>
+        <p class="stat-label-modern">Vencidos</p>
+        <div class="stat-trend-modern negative">
+            <i class="fas fa-clock"></i>
+            <span>Atenção</span>
+        </div>
+    </div>
+    <div class="stat-card-modern stat-warning animate-fadeInUp" style="animation-delay: 200ms;">
+        <div class="stat-icon-modern">
+            <i class="fas fa-hourglass-half"></i>
+        </div>
+        <p class="stat-number-modern" id="stat-a-vencer">0</p>
+        <p class="stat-label-modern">A Vencer</p>
+        <div class="stat-trend-modern">
+            <i class="fas fa-calendar"></i>
+            <span>Próximos</span>
+        </div>
+    </div>
+    <div class="stat-card-modern stat-success animate-fadeInUp" style="animation-delay: 300ms;">
+        <div class="stat-icon-modern">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <p class="stat-number-modern" id="stat-no-prazo">0</p>
+        <p class="stat-label-modern">No Prazo</p>
+        <div class="stat-trend-modern positive">
+            <i class="fas fa-thumbs-up"></i>
+            <span>OK</span>
+        </div>
+    </div>
+</div>
+
+<!-- Formulário de Pesquisa Moderno -->
+<div class="card-modern search-card animate-fadeInUp">
+    <div class="card-header-modern">
+        <h4>
+            <i class="fas fa-search"></i>
+            Pesquisar Protocolos
+        </h4>
+    </div>
+    <div class="card-body-modern">
+        <form method="GET" action="{% url 'dashboard:lista_protocolos' %}" class="form-modern">
+            <div class="form-row-modern">
+                <div class="form-group-modern">
+                    <label for="q_protocolo" class="form-label-modern">
+                        <i class="fas fa-hashtag"></i> Número do Protocolo
+                    </label>
+                    <input 
+                        type="text" 
+                        class="form-control-modern" 
+                        name="q_protocolo" 
+                        id="q_protocolo" 
+                        value="{{ q_protocolo }}"
+                        placeholder="Ex: 12345"
+                        maxlength="20">
+                </div>
+                <div class="form-group-modern">
+                    <label for="q_funcionario" class="form-label-modern">
+                        <i class="fas fa-user"></i> Funcionário Responsável
+                    </label>
+                    <input 
+                        type="text" 
+                        class="form-control-modern" 
+                        name="q_funcionario" 
+                        id="q_funcionario" 
+                        value="{{ q_funcionario }}"
+                        placeholder="Nome do funcionário"
+                        maxlength="100">
+                </div>
+                <div class="form-group-modern">
+                    <div class="d-flex gap-3 align-items-end" style="height: 100%;">
+                        <button type="submit" class="btn-modern btn-primary-modern">
+                            <i class="fas fa-search"></i>
+                            Pesquisar
+                        </button>
+                        <a href="{% url 'dashboard:lista_protocolos' %}" class="btn-modern btn-secondary-modern">
+                            <i class="fas fa-eraser"></i>
+                            Limpar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabela de Protocolos -->
+<div class="table-wrapper-modern animate-slideInRight">
+    <div class="card-header-modern">
+        <h4>
+            <i class="fas fa-list-alt"></i>
+            Lista de Protocolos
+            {% if q_protocolo or q_funcionario %}
+            <span class="badge-modern badge-primary">
+                <i class="fas fa-filter"></i>
+                Filtros Aplicados
+            </span>
+            {% endif %}
+        </h4>
+    </div>
+    
+    <!-- Ações da Tabela -->
+    <div class="table-actions">
+        <div class="table-info">
+            <small class="text-muted">
+                <i class="fas fa-info-circle"></i>
+                Mostrando {{ lista_de_protocolos|length }} de {{ lista_de_protocolos.paginator.count }} protocolos
+            </small>
+        </div>
+        <div class="table-options">
+            <button class="btn-modern btn-sm-modern btn-outline-modern" onclick="window.print()" title="Imprimir lista">
+                <i class="fas fa-print"></i>
+                Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="table-scroll-container">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>
+                        <i class="fas fa-hashtag"></i> Protocolo
+                    </th>
+                    <th>
+                        <i class="fas fa-calendar"></i> Dt. Protocolo
+                    </th>
+                    <th>
+                        <i class="fas fa-clock"></i> Prazo (dias)
+                    </th>
+                    <th>
+                        <i class="fas fa-exclamation-triangle"></i> Dt. Exigência
+                    </th>
+                    <th>
+                        <i class="fas fa-user"></i> Funcionário
+                    </th>
+                    <th>
+                        <i class="fas fa-user-tie"></i> Apresentante
+                    </th>
+                    <th>
+                        <i class="fas fa-cogs"></i> Serviço
+                    </th>
+                    <th>
+                        <i class="fas fa-arrow-right"></i> Encaminhado
+                    </th>
+                    <th>
+                        <i class="fas fa-calendar-check"></i> Dt. Prevista
+                    </th>
+                    <th>
+                        <i class="fas fa-sticky-note"></i> Observação
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for protocolo in lista_de_protocolos %}
+                <tr id="linha-protocolo-{{ protocolo.id }}" class="animate-fadeInUp" style="animation-delay: {{ forloop.counter0|floatformat:0 }}0ms">
+                    <td class="protocolo-cell">
+                        {{ protocolo.protocolo }}
+                    </td>
+                    <td class="cell-date text-center">{{ protocolo.dt_protocolo|date:"d/m/Y" }}</td>
+                    <td>
+                        <form action="{% url 'dashboard:atualizar_prazo' protocolo.id %}" method="POST" class="prazo-form-modern">
+                            {% csrf_token %}
+                            <input 
+                                type="number" 
+                                name="prazo" 
+                                class="prazo-input-modern" 
+                                value="{{ protocolo.prazo }}" 
+                                min="0"
+                                max="999"
+                                required
+                                id="prazo-input-{{ protocolo.id }}"
+                                data-dt-protocolo="{{ protocolo.dt_protocolo|date:'Y-m-d' }}"
+                                title="Prazo em dias úteis">
+                            <button type="submit" class="prazo-save-btn" title="Salvar alteração">
+                                <i class="fas fa-save"></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td class="cell-date text-center" id="data-exigencia-{{ protocolo.id }}">
+                        {{ protocolo.data_exigencia|date:"d/m/Y" }}
+                    </td>
+                    <td>
+                        <div class="cell-user">
+                            <div class="cell-user-avatar">
+                                {{ protocolo.funcionario|first|upper }}
+                            </div>
+                            <div class="cell-user-name">{{ protocolo.funcionario }}</div>
+                        </div>
+                    </td>
+                    <td class="text-break">{{ protocolo.nome_apresentante|default:"—" }}</td>
+                    <td class="text-break">{{ protocolo.servico|default:"—" }}</td>
+                    <td>
+                        {% if protocolo.encaminhado != protocolo.funcionario %}
+                            <span class="badge-modern badge-warning">
+                                <i class="fas fa-arrow-right"></i>
+                                {{ protocolo.encaminhado }}
+                            </span>
+                        {% else %}
+                            <span class="badge-modern badge-primary">
+                                <i class="fas fa-user"></i>
+                                {{ protocolo.encaminhado }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-date text-center">
+                        {{ protocolo.data_prevista|date:"d/m/Y"|default:"—" }}
+                    </td>
+                    <td>
+                        {% if protocolo.observacao %}
+                            <div class="cell-observation tooltip-modern" data-tooltip="{{ protocolo.observacao }}">
+                                {{ protocolo.observacao|truncatechars:80 }}
+                            </div>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h5>Nenhum protocolo encontrado</h5>
+                        <p class="text-muted">
+                            {% if q_protocolo or q_funcionario %}
+                                Tente ajustar os filtros de pesquisa ou 
+                                <a href="{% url 'dashboard:lista_protocolos' %}" class="text-primary">limpar a pesquisa</a>.
+                            {% else %}
+                                Não há protocolos cadastrados no momento.
+                            {% endif %}
+                        </p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginação Moderna -->
+    {% if lista_de_protocolos.has_other_pages %}
+    <div class="card-footer-modern">
+        <nav aria-label="Navegação de página">
+            <ul class="pagination-modern">
+                {% if lista_de_protocolos.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ lista_de_protocolos.previous_page_number }}{% if q_protocolo %}&q_protocolo={{ q_protocolo }}{% endif %}{% if q_funcionario %}&q_funcionario={{ q_funcionario }}{% endif %}" title="Página anterior">
+                            <i class="fas fa-chevron-left"></i>
+                            Anterior
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Páginas numeradas -->
+                {% for num in lista_de_protocolos.paginator.page_range %}
+                    {% if num == lista_de_protocolos.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > lista_de_protocolos.number|add:'-3' and num < lista_de_protocolos.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if q_protocolo %}&q_protocolo={{ q_protocolo }}{% endif %}{% if q_funcionario %}&q_funcionario={{ q_funcionario }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if lista_de_protocolos.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ lista_de_protocolos.next_page_number }}{% if q_protocolo %}&q_protocolo={{ q_protocolo }}{% endif %}{% if q_funcionario %}&q_funcionario={{ q_funcionario }}{% endif %}" title="Próxima página">
+                            Próximo
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        
+        <div class="pagination-info text-center mt-3">
+            <small class="text-muted">
+                Página {{ lista_de_protocolos.number }} de {{ lista_de_protocolos.paginator.num_pages }}
+                ({{ lista_de_protocolos.paginator.count }} protocolos no total)
+            </small>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock content %}
+
+{% block extra_scripts %}
+<script>
+// Função personalizada para recalcular prazos (mantendo compatibilidade)
+function recalcularPrazo(protocoloId, dtProtocoloStr) {
+    if (window.ProtocolManager && window.ProtocolManager.recalculatePrazo) {
+        const input = document.getElementById(`prazo-input-${protocoloId}`);
+        window.ProtocolManager.recalculatePrazo(input);
+    }
+}
+
+// Função para colorir linhas (mantendo compatibilidade)
+function colorirLinha(protocoloId) {
+    if (window.ProtocolManager && window.ProtocolManager.colorizeRow) {
+        window.ProtocolManager.colorizeRow(protocoloId);
+    }
+}
+
+// Atualizar estatísticas na página
+function updateStats() {
+    const dangerRows = document.querySelectorAll('.row-status-danger').length;
+    const warningRows = document.querySelectorAll('.row-status-warning').length;
+    const successRows = document.querySelectorAll('.row-status-success').length;
+    
+    document.getElementById('stat-vencidos').textContent = dangerRows;
+    document.getElementById('stat-a-vencer').textContent = warningRows;
+    document.getElementById('stat-no-prazo').textContent = successRows;
+}
+
+// Inicialização específica da página
+document.addEventListener('DOMContentLoaded', function() {
+    // Aguardar o ProtocolManager carregar completamente
+    setTimeout(() => {
+        updateStats();
+        
+        // Aplicar animação escalonada nas linhas
+        const rows = document.querySelectorAll('tr[id^="linha-protocolo-"]');
+        rows.forEach((row, index) => {
+            setTimeout(() => {
+                row.style.opacity = '1';
+                row.classList.add('animate-fadeInUp');
+            }, index * 50);
+        });
+    }, 500);
+    
+    // Observer para atualizar stats quando linhas mudarem
+    const observer = new MutationObserver(() => {
+        updateStats();
+    });
+    
+    const tableBody = document.querySelector('.table-modern tbody');
+    if (tableBody) {
+        observer.observe(tableBody, { 
+            childList: true, 
+            subtree: true, 
+            attributes: true, 
+            attributeFilter: ['class'] 
+        });
+    }
+});
+</script>
+{% endblock %}

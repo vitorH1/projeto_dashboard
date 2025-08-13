@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Dashboard Cartório</title>
+    <meta name="description" content="Acesso ao Sistema de Gestão de Protocolos">
+    
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS Customizado -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-4);
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-2xl);
+            padding: var(--space-12);
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-500), var(--primary-600), var(--success-500));
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+        
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto var(--space-4);
+            background: linear-gradient(135deg, var(--primary-500), var(--success-500));
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: var(--shadow-lg);
+            animation: pulse 2s infinite;
+        }
+        
+        .login-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-500), var(--success-500));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .login-subtitle {
+            color: var(--secondary-600);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        
+        .form-floating-modern {
+            position: relative;
+            margin-bottom: var(--space-6);
+        }
+        
+        .form-floating-modern .form-control {
+            padding: var(--space-4) var(--space-5);
+            padding-left: var(--space-12);
+            border: 2px solid var(--secondary-200);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+            background: white;
+        }
+        
+        .form-floating-modern .form-control:focus {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .form-floating-modern .form-icon {
+            position: absolute;
+            left: var(--space-4);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-400);
+            z-index: 5;
+            transition: var(--transition-smooth);
+        }
+        
+        .form-floating-modern .form-control:focus + .form-icon {
+            color: var(--primary-500);
+        }
+        
+        .form-floating-modern label {
+            position: absolute;
+            top: 0;
+            left: var(--space-12);
+            height: 100%;
+            padding: var(--space-4) 0;
+            pointer-events: none;
+            border: none;
+            transform-origin: 0 0;
+            transition: var(--transition-smooth);
+            color: var(--secondary-500);
+        }
+        
+        .form-floating-modern .form-control:focus ~ label,
+        .form-floating-modern .form-control:not(:placeholder-shown) ~ label {
+            opacity: .65;
+            transform: scale(.85) translateY(-0.5rem) translateX(0.15rem);
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: var(--space-4) var(--space-6);
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+            border: none;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            margin-bottom: var(--space-6);
+        }
+        
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease-in-out;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+        }
+        
+        .btn-login:hover::before {
+            left: 100%;
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        
+        .alert-modern {
+            border: none;
+            border-radius: var(--radius-lg);
+            padding: var(--space-4) var(--space-5);
+            margin-bottom: var(--space-6);
+            background: var(--error-50);
+            color: var(--error-700);
+            border-left: 4px solid var(--error-500);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: var(--space-6);
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--secondary-200);
+        }
+        
+        .copyright {
+            color: var(--secondary-500);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+        
+        .loading-state .btn-login {
+            background: var(--secondary-400);
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        
+        .loading-state .btn-login i {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Responsividade */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: var(--space-8);
+                margin: var(--space-4);
+            }
+            
+            .login-title {
+                font-size: 1.5rem;
+            }
+            
+            .login-logo {
+                width: 64px;
+                height: 64px;
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Animação de entrada */
+        .login-container {
+            animation: slideInUp 0.6s ease-out;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-logo">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <h1 class="login-title">Dashboard Cartório</h1>
+            <p class="login-subtitle">Sistema Profissional de Gestão de Protocolos</p>
+        </div>
+
+        <form method="post" id="loginForm">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="alert-modern" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>Erro de autenticação</strong><br>
+                        Usuário ou senha incorretos. Verifique suas credenciais e tente novamente.
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="form-floating-modern">
+                <input 
+                    type="text" 
+                    name="username" 
+                    class="form-control" 
+                    id="id_username" 
+                    placeholder="Nome de usuário" 
+                    required 
+                    autofocus
+                    autocomplete="username">
+                <i class="fas fa-user form-icon"></i>
+                <label for="id_username">Nome de usuário</label>
+            </div>
+
+            <div class="form-floating-modern">
+                <input 
+                    type="password" 
+                    name="password" 
+                    class="form-control" 
+                    id="id_password" 
+                    placeholder="Senha" 
+                    required
+                    autocomplete="current-password">
+                <i class="fas fa-lock form-icon"></i>
+                <label for="id_password">Senha</label>
+            </div>
+
+            <button class="btn-login" type="submit">
+                <i class="fas fa-sign-in-alt"></i>
+                <span class="btn-text">Entrar no Sistema</span>
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <p class="copyright">
+                <i class="fas fa-shield-alt"></i>
+                &copy; {% now "Y" %} Dashboard Cartório - Sistema Seguro
+            </p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Melhorias de UX para o formulário de login
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('loginForm');
+            const submitBtn = form.querySelector('.btn-login');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnIcon = submitBtn.querySelector('i');
+            
+            // Animação no submit
+            form.addEventListener('submit', function(e) {
+                document.body.classList.add('loading-state');
+                btnText.textContent = 'Autenticando...';
+                btnIcon.className = 'fas fa-spinner';
+                submitBtn.disabled = true;
+            });
+            
+            // Validação em tempo real
+            const inputs = form.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.value.length > 0) {
+                        this.classList.add('is-valid');
+                        this.classList.remove('is-invalid');
+                    }
+                });
+                
+                input.addEventListener('invalid', function() {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                });
+            });
+            
+            // Foco automático no primeiro campo
+            setTimeout(() => {
+                document.getElementById('id_username').focus();
+            }, 300);
+            
+            // Tecla Enter para navegar entre campos
+            document.getElementById('id_username').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('id_password').focus();
+                }
+            });
+        });
+        
+        // Prevenir múltiplos submits
+        let formSubmitted = false;
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            if (formSubmitted) {
+                e.preventDefault();
+                return false;
+            }
+            formSubmitted = true;
+        });
+        
+        // Feedback visual para campos
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focused');
+            });
+        });
+    </script>
+
+    <!-- Estilos adicionais para validação -->
+    <style>
+        .form-control.is-valid {
+            border-color: var(--success-500) !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1) !important;
+        }
+        
+        .form-control.is-invalid {
+            border-color: var(--error-500) !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+        }
+        
+        .form-floating-modern.focused .form-icon {
+            color: var(--primary-500);
+            transform: translateY(-50%) scale(1.1);
+        }
+    </style>
+</body>
+</html>

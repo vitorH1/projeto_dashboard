@@ -1,0 +1,571 @@
+/* ========================================
+   COMPONENTES ESPECÍFICOS DO DASHBOARD
+   Estilos adicionais para funcionalidades específicas
+   ======================================== */
+
+/* === COMPONENTES DE PROTOCOLO === */
+.protocol-status-indicator {
+    position: relative;
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 2px solid;
+    transition: var(--transition-smooth);
+}
+
+.protocol-status-indicator.vencido {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--error-700);
+    border-color: var(--error-200);
+    animation: pulse-error 2s infinite;
+}
+
+.protocol-status-indicator.a-vencer {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning-700);
+    border-color: var(--warning-200);
+    animation: pulse-warning 2s infinite;
+}
+
+.protocol-status-indicator.no-prazo {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success-700);
+    border-color: var(--success-200);
+}
+
+@keyframes pulse-error {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    }
+}
+
+@keyframes pulse-warning {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+    }
+}
+
+/* === FORMULÁRIO DE PRAZO === */
+.prazo-form-modern {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    background: white;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--secondary-200);
+    transition: var(--transition-smooth);
+}
+
+.prazo-form-modern:hover {
+    border-color: var(--primary-300);
+    box-shadow: var(--shadow-sm);
+}
+
+.prazo-input-modern {
+    width: 70px;
+    text-align: center;
+    border: none;
+    background: var(--secondary-50);
+    border-radius: var(--radius-md);
+    padding: var(--space-2);
+    font-weight: 600;
+    font-family: var(--font-family-mono);
+    font-size: 0.9rem;
+    transition: var(--transition-smooth);
+}
+
+.prazo-input-modern:focus {
+    outline: none;
+    background: var(--primary-50);
+    color: var(--primary-700);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.prazo-save-btn {
+    background: var(--success-500);
+    color: white;
+    border: none;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.prazo-save-btn:hover {
+    background: var(--success-600);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+.prazo-save-btn.saving {
+    background: var(--secondary-400);
+    cursor: not-allowed;
+}
+
+.prazo-save-btn.saving i {
+    animation: spin 1s linear infinite;
+}
+
+/* === TABELA RESPONSIVA AVANÇADA === */
+.table-wrapper-modern {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background: white;
+    box-shadow: var(--shadow-lg);
+}
+
+.table-scroll-container {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 75vh;
+    scroll-behavior: smooth;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: var(--secondary-100);
+    border-radius: var(--radius-md);
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: var(--primary-400);
+    border-radius: var(--radius-md);
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-500);
+}
+
+/* === CÉLULAS ESPECIAIS === */
+.cell-protocol {
+    font-family: var(--font-family-mono);
+    font-weight: 700;
+    color: var(--primary-700);
+    background: var(--primary-50);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    display: inline-block;
+    min-width: 80px;
+    text-align: center;
+}
+
+.cell-date {
+    font-family: var(--font-family-mono);
+    font-size: 0.85rem;
+    color: var(--secondary-600);
+    white-space: nowrap;
+}
+
+.cell-user {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.cell-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--primary-500), var(--success-500));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.cell-user-name {
+    font-weight: 500;
+    color: var(--secondary-700);
+}
+
+.cell-observation {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: help;
+    position: relative;
+}
+
+.cell-observation:hover {
+    white-space: normal;
+    overflow: visible;
+    background: var(--secondary-50);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    z-index: 10;
+    position: relative;
+}
+
+/* === FILTROS RÁPIDOS MELHORADOS === */
+.quick-filters-modern {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    margin-bottom: var(--space-6);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--secondary-200);
+}
+
+.filter-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--secondary-700);
+    margin-bottom: var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.filter-buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-3);
+}
+
+.filter-btn-modern {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--secondary-200);
+    border-radius: var(--radius-lg);
+    background: white;
+    color: var(--secondary-600);
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    text-decoration: none;
+}
+
+.filter-btn-modern:hover {
+    border-color: var(--primary-300);
+    color: var(--primary-600);
+    background: var(--primary-50);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-btn-modern.active {
+    border-color: var(--primary-500);
+    background: var(--primary-500);
+    color: white;
+    box-shadow: var(--shadow-md);
+}
+
+.filter-btn-modern .filter-count {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 24px;
+    text-align: center;
+}
+
+.filter-btn-modern.active .filter-count {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* === ESTATÍSTICAS MELHORADAS === */
+.stats-grid-modern {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-6);
+    margin-bottom: var(--space-8);
+}
+
+.stat-card-modern {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--secondary-200);
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition-smooth);
+}
+
+.stat-card-modern::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    transition: var(--transition-smooth);
+}
+
+.stat-card-modern.stat-total::before {
+    background: linear-gradient(90deg, var(--primary-500), var(--primary-600));
+}
+
+.stat-card-modern.stat-danger::before {
+    background: linear-gradient(90deg, var(--error-500), var(--error-600));
+}
+
+.stat-card-modern.stat-warning::before {
+    background: linear-gradient(90deg, var(--warning-500), var(--warning-600));
+}
+
+.stat-card-modern.stat-success::before {
+    background: linear-gradient(90deg, var(--success-500), var(--success-600));
+}
+
+.stat-card-modern:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+.stat-icon-modern {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: var(--space-4);
+}
+
+.stat-card-modern.stat-total .stat-icon-modern {
+    background: var(--primary-100);
+    color: var(--primary-600);
+}
+
+.stat-card-modern.stat-danger .stat-icon-modern {
+    background: var(--error-100);
+    color: var(--error-600);
+}
+
+.stat-card-modern.stat-warning .stat-icon-modern {
+    background: var(--warning-100);
+    color: var(--warning-600);
+}
+
+.stat-card-modern.stat-success .stat-icon-modern {
+    background: var(--success-100);
+    color: var(--success-600);
+}
+
+.stat-number-modern {
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1;
+    margin-bottom: var(--space-2);
+}
+
+.stat-card-modern.stat-total .stat-number-modern {
+    color: var(--primary-600);
+}
+
+.stat-card-modern.stat-danger .stat-number-modern {
+    color: var(--error-600);
+}
+
+.stat-card-modern.stat-warning .stat-number-modern {
+    color: var(--warning-600);
+}
+
+.stat-card-modern.stat-success .stat-number-modern {
+    color: var(--success-600);
+}
+
+.stat-label-modern {
+    font-size: 0.9rem;
+    color: var(--secondary-600);
+    font-weight: 500;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.stat-trend-modern {
+    font-size: 0.8rem;
+    margin-top: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.stat-trend-modern.positive {
+    color: var(--success-600);
+}
+
+.stat-trend-modern.negative {
+    color: var(--error-600);
+}
+
+/* === LOADING STATES === */
+.skeleton-loader {
+    background: linear-gradient(90deg, var(--secondary-200) 25%, var(--secondary-100) 50%, var(--secondary-200) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes skeleton-loading {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton-text {
+    height: 1rem;
+    margin-bottom: var(--space-2);
+}
+
+.skeleton-text.large {
+    height: 1.5rem;
+}
+
+.skeleton-text.small {
+    height: 0.75rem;
+}
+
+.skeleton-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+}
+
+/* === TOOLTIPS MODERNOS === */
+.tooltip-modern {
+    position: relative;
+    cursor: help;
+}
+
+.tooltip-modern::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--secondary-800);
+    color: white;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition-smooth);
+    z-index: 1000;
+    box-shadow: var(--shadow-lg);
+}
+
+.tooltip-modern::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(100%);
+    border: 5px solid transparent;
+    border-top-color: var(--secondary-800);
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition-smooth);
+}
+
+.tooltip-modern:hover::after,
+.tooltip-modern:hover::before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-8px);
+}
+
+/* === RESPONSIVIDADE ESPECÍFICA === */
+@media (max-width: 1200px) {
+    .stats-grid-modern {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filter-buttons-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid-modern {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-buttons-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cell-user {
+        flex-direction: column;
+        text-align: center;
+        gap: var(--space-1);
+    }
+
+    .cell-user-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 0.7rem;
+    }
+
+    .prazo-form-modern {
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .prazo-input-modern {
+        width: 100%;
+    }
+}
+
+/* === MELHORIAS DE PERFORMANCE === */
+.table-modern tbody tr {
+    will-change: transform;
+}
+
+.btn-modern {
+    will-change: transform;
+}
+
+.card-modern {
+    will-change: transform;
+}
+
+/* === DARK MODE PREPARATION === */
+/* Preparação para modo escuro futuro - estilos serão adicionados conforme necessário */
